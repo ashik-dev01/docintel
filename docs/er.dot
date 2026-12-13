@@ -1,0 +1,34 @@
+digraph ER {
+  graph [rankdir=LR, fontname="Helvetica", pad=0.3, nodesep=0.4, ranksep=0.7];
+  node [shape=plain, fontname="Helvetica", fontsize=10];
+  edge [color="#4b5470", arrowhead=crow, arrowtail=none, dir=both, arrowsize=0.8];
+  documents [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1d2b5e"><font color="white"><b>documents</b></font></td></tr>
+    <tr><td align="left">id (PK, uuid)<br align="left"/>filename · file_type · mime_type<br align="left"/>size_bytes · sha256 (idx)<br align="left"/>storage_path<br align="left"/>status (idx) · stage · progress<br align="left"/>error_message · attempts · job_id<br align="left"/>page_count · text_method<br align="left"/>ocr_confidence · processing_ms<br align="left"/>meta (requested fields)<br align="left"/>created_at · updated_at · completed_at<br align="left"/></td></tr></table>>];
+  pages [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#2b3d7a"><font color="white"><b>document_pages</b></font></td></tr>
+    <tr><td align="left">id (PK)<br align="left"/>document_id (FK)<br align="left"/>page_no · label (sheet)<br align="left"/>method (text|ocr|sheet)<br align="left"/>ocr_confidence<br align="left"/>text (GIN full-text)<br align="left"/></td></tr></table>>];
+  invoices [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#e2711d"><font color="white"><b>invoices</b></font></td></tr>
+    <tr><td align="left">id (PK, uuid)<br align="left"/>document_id (FK) · position<br align="left"/>source_ref · page_from · page_to<br align="left"/>invoice_number · invoice_number_norm (idx)<br align="left"/>invoice_date · supplier_name · customer_name<br align="left"/>subtotal · tax · total (NUMERIC 18,4) · currency<br align="left"/>confidence · evidence (JSON)<br align="left"/>extra_fields (optional/custom, JSON)<br align="left"/>extractor · status (idx)<br align="left"/>review_reasons · extraction_notes<br align="left"/>raw_extraction (JSON)<br align="left"/></td></tr></table>>];
+  items [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#2b3d7a"><font color="white"><b>line_items</b></font></td></tr>
+    <tr><td align="left">id (PK) · invoice_id (FK)<br align="left"/>position · description<br align="left"/>quantity · unit_price · amount<br align="left"/></td></tr></table>>];
+  issues [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#c0262d"><font color="white"><b>validation_issues</b></font></td></tr>
+    <tr><td align="left">id (PK)<br align="left"/>document_id (FK) · invoice_id (FK, null)<br align="left"/>code (idx) · severity · field<br align="left"/>message · details (JSON)<br align="left"/></td></tr></table>>];
+  corr [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#15803d"><font color="white"><b>corrections</b> (audit)</font></td></tr>
+    <tr><td align="left">id (PK) · invoice_id (FK)<br align="left"/>field · old_value · new_value<br align="left"/>corrected_by · created_at<br align="left"/></td></tr></table>>];
+  events [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#2b3d7a"><font color="white"><b>processing_events</b></font></td></tr>
+    <tr><td align="left">id (PK) · document_id (FK)<br align="left"/>stage · status · message<br align="left"/>duration_ms · created_at<br align="left"/></td></tr></table>>];
+  chunks [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#2563eb"><font color="white"><b>chunks</b> (search)</font></td></tr>
+    <tr><td align="left">id (PK) · document_id (FK)<br align="left"/>invoice_id (FK, null) · page_no<br align="left"/>text<br align="left"/>embedding VECTOR(384) (HNSW)<br align="left"/></td></tr></table>>];
+  profiles [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#7a839c"><font color="white"><b>extraction_profiles</b></font></td></tr>
+    <tr><td align="left">id (PK) · name (unique)<br align="left"/>optional_fields · custom_fields<br align="left"/></td></tr></table>>];
+  documents -> pages; documents -> invoices; documents -> events; documents -> chunks; documents -> issues;
+  invoices -> items; invoices -> issues; invoices -> corr;
+}

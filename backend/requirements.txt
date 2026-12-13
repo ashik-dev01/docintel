@@ -1,0 +1,23 @@
+# --- API ---------------------------------------------------------------
+fastapi==0.165.2
+uvicorn[standard]==0.54.0
+python-multipart>=0.0.20
+pydantic==2.13.5
+pydantic-settings>=2.6
+# --- database / queue -------------------------------------------------
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.9
+pgvector==0.5.1
+redis==8.2.0
+rq==3.0.1
+# --- document processing -------------------------------------------------
+pymupdf==2.2
+pytesseract==0.3.13
+opencv-python-headless==5.0.0.93
+pillow==13.0.0.post1
+numpy==2.5.3
+pandas==3.0.5
+openpyxl==3.1.5
+xlrd==2.0.2
+# --- AI / HTTP -------------------------------------------------------------
+httpx>=0.28

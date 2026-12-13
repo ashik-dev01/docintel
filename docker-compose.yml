@@ -1,0 +1,76 @@
+# DocIntel - full stack:  docker compose up --build
+#   UI   http://localhost:3000
+#   API  http://localhost:8000/docs
+# Scale OCR/AI throughput horizontally:  docker compose up --scale worker=4
+
+x-backend-env: &backend-env
+  DOCINTEL_ENVIRONMENT: prod
+  DOCINTEL_DATABASE_URL: postgresql+psycopg://docintel:${POSTGRES_PASSWORD:-docintel}@postgres:5432/docintel
+  DOCINTEL_PGVECTOR: "true"
+  DOCINTEL_QUEUE_BACKEND: rq
+  DOCINTEL_REDIS_URL: redis://redis:6379/0
+  DOCINTEL_STORAGE_DIR: /data/files
+  DOCINTEL_CORS_ORIGINS: '["http://localhost:3000"]'
+  DOCINTEL_API_KEY: ${DOCINTEL_API_KEY:-}
+  DOCINTEL_EXTRACTOR: ${DOCINTEL_EXTRACTOR:-rules}
+  DOCINTEL_LLM_PROVIDER: ${DOCINTEL_LLM_PROVIDER:-anthropic}
+  DOCINTEL_LLM_MODEL: ${DOCINTEL_LLM_MODEL:-claude-sonnet-5-5}
+  DOCINTEL_LLM_API_KEY: ${DOCINTEL_LLM_API_KEY:-}
+  DOCINTEL_EMBEDDING_PROVIDER: ${DOCINTEL_EMBEDDING_PROVIDER:-hash}
+  DOCINTEL_EMBEDDING_API_KEY: ${DOCINTEL_EMBEDDING_API_KEY:-}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: docintel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docintel}
+      POSTGRES_DB: docintel
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docintel"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment: *backend-env
+    volumes: [files:/data]
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.worker"]
+    environment: *backend-env
+    volumes: [files:/data]
+    depends_on:
+      api: { condition: service_healthy }
+    deploy:
+      replicas: 2
+
+  web:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://api:8000
+      DOCINTEL_API_KEY: ${DOCINTEL_API_KEY:-}
+      NEXT_PUBLIC_API_DOCS_URL: http://localhost:8000/docs
+    ports: ["3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  redisdata:
+  files:

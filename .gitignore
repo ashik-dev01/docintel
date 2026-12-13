@@ -1,0 +1,24 @@
+# secrets
+.env
+*.env.local
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+backend/data/
+
+# node
+frontend/node_modules/
+frontend/.next/
+frontend/next-env.d.ts
+*.tsbuildinfo
+
+# generated evaluation inputs (re-create with: python -m eval.generate_dataset --large)
+backend/eval/dataset/
+backend/eval/benchmark/
+
+.DS_Store
+Thumbs.db

@@ -1,0 +1,91 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/docintel/backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.15.1, platformdirs-4.13.5, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 79 items
+
+tests/test_api.py::test_upload_many_files_and_get_results PASSED
+tests/test_api.py::test_same_file_is_deduplicated_unless_forced PASSED
+tests/test_api.py::test_field_catalog_and_profiles PASSED
+tests/test_api.py::test_unknown_optional_field_rejected PASSED
+tests/test_api.py::test_correction_revalidates_and_is_audited PASSED
+tests/test_api.py::test_correction_input_validation PASSED
+tests/test_api.py::test_review_queue_filters PASSED
+tests/test_api.py::test_pdf_vs_excel_cross_verification PASSED
+tests/test_api.py::test_duplicate_invoice_detected_across_pdfs PASSED
+tests/test_api.py::test_keyword_semantic_hybrid_search PASSED
+tests/test_api.py::test_export[csv-text/csv] PASSED
+tests/test_api.py::test_export[json-application/json] PASSED
+tests/test_api.py::test_export[xlsx-spreadsheetml] PASSED
+tests/test_api.py::test_corrupted_and_unsupported_files PASSED
+tests/test_api.py::test_reprocess_failed_jobs PASSED
+tests/test_api.py::test_api_key_and_size_limits PASSED
+tests/test_api.py::test_path_traversal_filename_is_sanitised PASSED
+tests/test_api.py::test_security_headers_and_404 PASSED
+tests/test_detect_normalize.py::test_detects_pdf_even_with_wrong_extension PASSED
+tests/test_detect_normalize.py::test_detects_png_and_xlsx PASSED
+tests/test_detect_normalize.py::test_csv_detected_by_extension_and_text PASSED
+tests/test_detect_normalize.py::test_rejects_bad_files[-a.pdf-CorruptedFileError] PASSED
+tests/test_detect_normalize.py::test_rejects_bad_files[\x00\x01garbage-a.pdf-CorruptedFileError] PASSED
+tests/test_detect_normalize.py::test_rejects_bad_files[PK\x03\x04broken-a.xlsx-CorruptedFileError] PASSED
+tests/test_detect_normalize.py::test_rejects_bad_files[MZ\x90\x00-virus.exe-UnsupportedFileError] PASSED
+tests/test_detect_normalize.py::test_parse_money[1,234.56-1234.56] PASSED
+tests/test_detect_normalize.py::test_parse_money[1.234,56-1234.56] PASSED
+tests/test_detect_normalize.py::test_parse_money[\u20ac 12,50-12.50] PASSED
+tests/test_detect_normalize.py::test_parse_money[$ 1,000-1000] PASSED
+tests/test_detect_normalize.py::test_parse_money[(120.00)--120.00] PASSED
+tests/test_detect_normalize.py::test_parse_money[BDT 18,975.00-18975.00] PASSED
+tests/test_detect_normalize.py::test_parse_money[1234.5-1234.5000] PASSED
+tests/test_detect_normalize.py::test_parse_money[abc-None] PASSED
+tests/test_detect_normalize.py::test_parse_money[None-None] PASSED
+tests/test_detect_normalize.py::test_parse_date[2024-03-15-expected0-False] PASSED
+tests/test_detect_normalize.py::test_parse_date[15/03/2024-expected1-False] PASSED
+tests/test_detect_normalize.py::test_parse_date[03/15/2024-expected2-False] PASSED
+tests/test_detect_normalize.py::test_parse_date[04/05/2024-expected3-True] PASSED
+tests/test_detect_normalize.py::test_parse_date[15 Mar 2024-expected4-False] PASSED
+tests/test_detect_normalize.py::test_parse_date[March 15, 2024-expected5-False] PASSED
+tests/test_detect_normalize.py::test_parse_date[15.03.2024-expected6-False] PASSED
+tests/test_detect_normalize.py::test_parse_date[31/02/2024-None-False] PASSED
+tests/test_detect_normalize.py::test_currency_detection_prefers_explicit_codes PASSED
+tests/test_detect_normalize.py::test_invoice_number_normalisation PASSED
+tests/test_extraction.py::test_core_fields_and_line_items PASSED
+tests/test_extraction.py::test_missing_values_are_null_not_guessed PASSED
+tests/test_extraction.py::test_optional_and_custom_fields PASSED
+tests/test_extraction.py::test_digital_pdf_roundtrip PASSED
+tests/test_extraction.py::test_multi_invoice_pdf_is_split PASSED
+tests/test_extraction.py::test_european_number_format PASSED
+tests/test_llm.py::test_structured_output_is_parsed_and_sent_with_schema PASSED
+tests/test_llm.py::test_hallucinated_values_are_removed PASSED
+tests/test_llm.py::test_extra_fields_requested_from_llm PASSED
+tests/test_llm.py::test_retries_on_rate_limit_then_succeeds PASSED
+tests/test_llm.py::test_non_retryable_error_raises PASSED
+tests/test_llm.py::test_engine_falls_back_to_rules_when_llm_down PASSED
+tests/test_llm.py::test_hybrid_merge_flags_disagreement PASSED
+tests/test_ocr_spreadsheet.py::test_scanned_pdf_uses_ocr PASSED
+tests/test_ocr_spreadsheet.py::test_noisy_skewed_photo PASSED
+tests/test_ocr_spreadsheet.py::test_skew_estimation_recovers_rotation PASSED
+tests/test_ocr_spreadsheet.py::test_multi_page_tiff PASSED
+tests/test_ocr_spreadsheet.py::test_xlsx_register_with_items_sheet_is_merged PASSED
+tests/test_ocr_spreadsheet.py::test_csv_semicolon_cp1252 PASSED
+tests/test_ocr_spreadsheet.py::test_xls_legacy PASSED
+tests/test_ocr_spreadsheet.py::test_form_style_sheet_goes_to_text_extraction PASSED
+tests/test_ocr_spreadsheet.py::test_corrupted_workbooks_raise[PK\x03\x04xx-xlsx] PASSED
+tests/test_ocr_spreadsheet.py::test_corrupted_workbooks_raise[\xd0\xcf\x11\xe0broken-xls] PASSED
+tests/test_ocr_spreadsheet.py::test_truncated_pdf_raises PASSED
+tests/test_validation.py::test_clean_invoice_passes PASSED
+tests/test_validation.py::test_total_mismatch PASSED
+tests/test_validation.py::test_rounding_within_tolerance_is_accepted PASSED
+tests/test_validation.py::test_line_items_vs_subtotal PASSED
+tests/test_validation.py::test_line_item_math PASSED
+tests/test_validation.py::test_missing_required_fields_are_errors PASSED
+tests/test_validation.py::test_missing_optional_is_info_only PASSED
+tests/test_validation.py::test_invalid_and_negative_amounts PASSED
+tests/test_validation.py::test_future_date_and_due_before_issue PASSED
+tests/test_validation.py::test_low_confidence_and_ocr_quality PASSED
+tests/test_validation.py::test_discount_and_shipping_in_total PASSED
+
+- generated xml file: /home/claude/docintel/docs/test-results/junit-postgres.xml -
+============================= 79 passed in 16.46s ==============================

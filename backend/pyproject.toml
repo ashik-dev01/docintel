@@ -1,0 +1,29 @@
+[project]
+name = "docintel-backend"
+version = "1.0.0"
+description = "AI-powered document intelligence: OCR, invoice extraction, validation, search"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = ["eval/dataset", "eval/benchmark"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = [
+  "E501",   # long lines are allowed for readable tables of patterns
+  "S101",   # assert in tests
+  "S311",   # random is only used for synthetic test data
+  "B008",   # FastAPI Depends()/File() in defaults is the framework idiom
+  "SIM108",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B"]
+"eval/*" = ["S"]

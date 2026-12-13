@@ -1,0 +1,41 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", bgcolor="white", pad=0.3, nodesep=0.35, ranksep=0.6, splines=spline];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#2b3d7a", fillcolor="#e8ecf7", penwidth=1.2];
+  edge  [fontname="Helvetica", fontsize=9, color="#4b5470"];
+
+  user [label="Reviewer / AP clerk\n(browser)", shape=ellipse, fillcolor="#fff1e3", color="#e2711d"];
+  erp  [label="ERP / accounting\n(import CSV / XLSX / JSON)", shape=ellipse, fillcolor="#fff1e3", color="#e2711d"];
+
+  subgraph cluster_web { label="Frontend  (Next.js 15 + TypeScript)"; style="rounded,dashed"; color="#7a839c"; fontname="Helvetica";
+    ui   [label="Pages\nDashboard · Upload + Field picker\nDocument review · Review queue · Search"];
+    bff  [label="API proxy (BFF)\n/api/v1/*  - adds API key\nstreams uploads"];
+  }
+
+  subgraph cluster_api { label="Backend API  (FastAPI)"; style="rounded,dashed"; color="#7a839c"; fontname="Helvetica";
+    rest [label="REST endpoints\nupload · status · results · pages · preview\ncorrections · approve · reprocess\nsearch · export · profiles · health"];
+    det  [label="Upload guard\nmagic-byte type detection\nsize limits · sha256 dedup\nfilename sanitising"];
+  }
+
+  q [label="Redis + RQ\njob queue\n(retries, back-off)", shape=cylinder, fillcolor="#fdecec", color="#c0262d"];
+
+  subgraph cluster_worker { label="Workers  (scale horizontally)"; style="rounded,dashed"; color="#7a839c"; fontname="Helvetica";
+    t1 [label="1. Text extraction\nPDF text layer (PyMuPDF)\nOCR: OpenCV clean-up + Tesseract\n(per page, process pool)\nXLSX/XLS/CSV parser (pandas)"];
+    t2 [label="2. Split multi-invoice files\n(invoice number / Page 1 of N)"];
+    t3 [label="3. Extraction\nrules · LLM (Claude / OpenAI)\n· hybrid cross-check\n+ grounding (anti-hallucination)\n+ requested optional / custom fields"];
+    t4 [label="4. Validation\nmissing / numeric / arithmetic\nline items · dates · confidence\nduplicates · PDF↔PDF · PDF↔Excel"];
+    t5 [label="5. Indexing\nchunks + embeddings"];
+  }
+
+  pg   [label="PostgreSQL 16\n+ pgvector (HNSW)\n+ full-text (GIN)", shape=cylinder, fillcolor="#e9f7ef", color="#15803d"];
+  fs   [label="File storage\n(content-addressed;\nS3/R2-ready)", shape=cylinder, fillcolor="#e9f7ef", color="#15803d"];
+  llm  [label="LLM API\n(optional)", shape=component, fillcolor="#eaf1ff", color="#2563eb"];
+
+  user -> ui; ui -> bff; bff -> rest;
+  rest -> det; det -> fs [label="store"]; det -> pg [label="document row"]; det -> q [label="enqueue"];
+  q -> t1; t1 -> t2 -> t3 -> t4 -> t5;
+  t1 -> fs [label="read"];
+  t3 -> llm [style=dashed];
+  t5 -> pg; t4 -> pg; t1 -> pg [label="pages + progress"];
+  rest -> pg [label="query / search"];
+  rest -> erp [label="export"];
+}

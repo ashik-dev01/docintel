@@ -1,0 +1,186 @@
+{
+  "generated_at": "2026-12-07T19:03:14+00:00",
+  "extractor": "rules",
+  "machine": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+    "cpus": 2
+  },
+  "dataset": {
+    "files": 79,
+    "valid_files": 75,
+    "corrupted_files": 4,
+    "invoices": 92
+  },
+  "success": {
+    "document_success_rate_pct": 100.0,
+    "document_failure_rate_pct": 0.0,
+    "graceful_failure_rate_pct": 100.0,
+    "segmentation_accuracy_pct": 100.0
+  },
+  "accuracy": {
+    "overall_field_accuracy_pct": 99.86,
+    "per_field_pct": {
+      "invoice_number": 98.91,
+      "invoice_date": 100.0,
+      "supplier_name": 100.0,
+      "customer_name": 100.0,
+      "subtotal": 100.0,
+      "tax": 100.0,
+      "total": 100.0,
+      "currency": 100.0
+    },
+    "per_source_type": {
+      "multi_invoice_pdf": {
+        "field_accuracy_pct": 100.0,
+        "invoice_exact_match_pct": 100.0,
+        "invoices": 6
+      },
+      "digital_pdf": {
+        "field_accuracy_pct": 100.0,
+        "invoice_exact_match_pct": 100.0,
+        "invoices": 45
+      },
+      "heldout_pdf": {
+        "field_accuracy_pct": 100.0,
+        "invoice_exact_match_pct": 100.0,
+        "invoices": 6
+      },
+      "heldout_image": {
+        "field_accuracy_pct": 95.83,
+        "invoice_exact_match_pct": 66.67,
+        "invoices": 3
+      },
+      "spreadsheet": {
+        "field_accuracy_pct": 100.0,
+        "invoice_exact_match_pct": 100.0,
+        "invoices": 16
+      },
+      "scanned_pdf": {
+        "field_accuracy_pct": 100.0,
+        "invoice_exact_match_pct": 100.0,
+        "invoices": 5
+      },
+      "image": {
+        "field_accuracy_pct": 100.0,
+        "invoice_exact_match_pct": 100.0,
+        "invoices": 11
+      }
+    },
+    "hallucination_rate_pct": 0.0,
+    "null_labels_checked": 9,
+    "line_items": {
+      "precision_pct": 99.73,
+      "recall_pct": 99.73,
+      "predicted": 364,
+      "expected": 364
+    }
+  },
+  "validation": {
+    "injected_error_recall_pct": 100.0,
+    "injected_errors": 6,
+    "false_flag_rate_clean_digital_pct": 0.0,
+    "clean_digital_invoices": 45,
+    "cross_document_checks": [
+      {
+        "file": "duplicate_scan_of_digital_007.pdf",
+        "expected": "DUPLICATE_INVOICE",
+        "found": true
+      },
+      {
+        "file": "erp_export_crosscheck.xlsx",
+        "expected": "CROSS_VERIFIED",
+        "found": true
+      },
+      {
+        "file": "erp_export_crosscheck.xlsx",
+        "expected": "CROSS_SOURCE_MISMATCH",
+        "found": true
+      }
+    ]
+  },
+  "timing": {
+    "wall_clock_s": 45.2,
+    "per_document_ms": {
+      "mean": 527.5,
+      "p50": 34.0,
+      "p95": 2531.4,
+      "max": 3021
+    },
+    "per_source_type_mean_ms": {
+      "multi_invoice_pdf": 94,
+      "digital_pdf": 32.1,
+      "heldout_pdf": 30,
+      "heldout_image": 1643,
+      "spreadsheet": 68.8,
+      "scanned_pdf": 2809.4,
+      "image": 1690.5
+    }
+  },
+  "benchmark": {
+    "large": {
+      "file": "large_1000_pages.pdf",
+      "pages": 1000,
+      "expected_invoices": 500,
+      "detected_invoices": 500,
+      "totals_correct": 500,
+      "status": "completed",
+      "wall_clock_s": 5.56,
+      "pages_per_second": 179.77,
+      "stage_ms": {
+        "text_extraction": 738,
+        "extraction": 1834,
+        "validation": 1614,
+        "indexing": 1339
+      }
+    },
+    "scanned": {
+      "file": "scanned_40_pages.pdf",
+      "pages": 40,
+      "expected_invoices": 40,
+      "detected_invoices": 40,
+      "totals_correct": 38,
+      "status": "needs_review",
+      "wall_clock_s": 84.48,
+      "pages_per_second": 0.47,
+      "stage_ms": {
+        "text_extraction": 84235,
+        "extraction": 53,
+        "validation": 69,
+        "indexing": 50
+      }
+    }
+  },
+  "errors": [
+    {
+      "file": "corrupt_blank_page.pdf",
+      "status": "failed",
+      "error": "CorruptedFileError: No readable text could be extracted (blank or unreadable document)"
+    },
+    {
+      "file": "corrupt_broken.xlsx",
+      "status": "rejected",
+      "error": "Damaged ZIP container (xlsx)"
+    },
+    {
+      "file": "corrupt_random_bytes.pdf",
+      "status": "rejected",
+      "error": "Content does not match a valid .pdf file"
+    },
+    {
+      "file": "corrupt_truncated.pdf",
+      "status": "failed",
+      "error": "CorruptedFileError: Cannot open PDF: Failed to open stream"
+    },
+    {
+      "file": "heldout_scan_007.png",
+      "invoice": "SI-2024-63659",
+      "errors": {
+        "invoice_number": {
+          "got": "S1-2024-63659",
+          "expected": "SI-2024-63659"
+        }
+      }
+    }
+  ]
+}
