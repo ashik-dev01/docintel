@@ -11,8 +11,8 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+COPY requirements.txt requirements-postgres.txt ./
+RUN pip install -r requirements.txt -r requirements-postgres.txt
 
 COPY app ./app
 

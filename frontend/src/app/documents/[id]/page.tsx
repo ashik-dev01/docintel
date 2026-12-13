@@ -78,8 +78,11 @@ export default function DocumentPage() {
     router.push("/");
   };
 
-  const replaceInvoice = (updated: Invoice) =>
+  // Show the corrected invoice at once, then reload so the document status badge updates too.
+  const replaceInvoice = (updated: Invoice) => {
     setData((d) => (d ? { ...d, invoices: d.invoices.map((i) => (i.id === updated.id ? updated : i)) } : d));
+    load();
+  };
 
   return (
     <>

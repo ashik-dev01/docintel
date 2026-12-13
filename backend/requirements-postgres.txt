@@ -1,0 +1,4 @@
+# PostgreSQL driver + pgvector (used by docker-compose / production).
+# Local development runs on SQLite and does not need these.
+psycopg[binary]>=3.2
+pgvector>=0.3
